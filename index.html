@@ -52,13 +52,25 @@
   .slot small{position:relative;padding:10px 14px;font-size:13px;color:var(--muted)}
   .hero .slot{min-height:480px;border-bottom:8px solid var(--teak)}
 
+  /* about carousel */
+  .about-car{position:relative;min-width:0;overflow:hidden;background:#dfe2dd;border-bottom:8px solid var(--teak)}
+  .about-car:focus-visible{outline-offset:4px}
+  .ac-track{display:flex;transition:transform .5s ease}
+  .ac-slide{flex:0 0 100%;min-width:0;margin:0;position:relative}
+  .ac-slide img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+  .ac-slide figcaption{position:absolute;left:0;bottom:0;width:100%;padding:36px 20px 14px;font-family:var(--display);font-size:22px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+  .ac-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:58px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+  .ac-btn:hover{background:rgba(0,0,0,.8)}
+  .ac-prev{left:0}.ac-next{right:0}
+  .ac-dots{position:absolute;right:16px;bottom:16px;display:flex;gap:10px}
+  .ac-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;background:transparent;cursor:pointer;padding:0}
+  .ac-dot[aria-current="true"]{background:#fff}
   /* sections */
   section{padding:88px 0}
   h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,4.5vw,54px);line-height:1.1;margin-bottom:20px}
   .lead{max-width:62ch;color:var(--muted)}
   .about{background:var(--white)}
-  .about .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
-  .about .slot{min-height:420px}
+  .about .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
   .about p+p{margin-top:16px}
   .facts{display:flex;gap:40px;margin-top:32px;flex-wrap:wrap}
   .facts div{border-left:3px solid var(--teak);padding-left:14px}
@@ -125,6 +137,7 @@
     .nav{width:40px;height:52px}
     .slide img{aspect-ratio:4/3}
     .row{grid-template-columns:1fr}
+    .ac-slide img{aspect-ratio:4/3}
     section{padding:64px 0}
   }
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -166,22 +179,6 @@
 
 <section id="about" class="about">
   <div class="wrap">
-    <!-- <div class="slot" role="img" aria-label="Workshop photo placeholder">
-      <small>Workshop or showroom photo</small>
-    </div> -->
-    <div class="slot about-car" role="group" aria-roledescription="carousel" aria-label="Workshop photo placeholder">      
-      <div class="ac-track">        
-        <img src="Table.jpg" alt="Handmade wooden table from our Tabanan workshop" loading="lazy">        
-        <img src="Chair.jpg" alt="Handmade wooden chair from our Tabanan workshop" loading="lazy">      
-      </div>      
-      <button class="ac-btn ac-prev" type="button" aria-label="Previous photo">
-        &#8249;</button>      
-        <button class="ac-btn ac-next" type="button" aria-label="Next photo">
-          &#8250;</button>      
-          <div class="ac-dots">
-            
-          </div>    
-        </div>
     <div>
       <h2>About us</h2>
       <p class="lead">Formerly CV. Ikdus Furniture, we have worked in the furniture industry since 1998 from Banjar Bongan Pala, Desa Bongan, Kecamatan Tabanan, Bali.</p>
@@ -192,6 +189,19 @@
         <div><strong>2015</strong><span>Became PT. Bali Glorios</span></div>
         <div><strong>Air &amp; Ocean</strong><span>International delivery</span></div>
       </div>
+    </div>
+
+    <div class="about-car" id="about-car" role="region" aria-roledescription="carousel" aria-label="Table and chair from our workshop" tabindex="0">
+        <div class="ac-track">
+          <figure class="ac-slide"><img src="Table.jpg" alt="Handmade wooden table from our Tabanan workshop"><figcaption>Table</figcaption></figure>
+          <figure class="ac-slide"><img src="Chair.jpg" alt="Handmade wooden chair from our Tabanan workshop" loading="lazy"><figcaption>Chair</figcaption></figure>
+        </div>
+        <button class="ac-btn ac-prev" type="button" aria-label="Previous photo">&#8249;</button>
+        <button class="ac-btn ac-next" type="button" aria-label="Next photo">&#8250;</button>
+        <div class="ac-dots">
+          <button type="button" class="ac-dot" aria-label="Show table"></button>
+          <button type="button" class="ac-dot" aria-label="Show chair"></button>
+        </div>
     </div>
   </div>
 </section>
@@ -387,6 +397,36 @@
     window.location.href = link;
     show("Your email app should open with the message ready. Press send there to finish.", "ok");
   });
+})();
+
+(function () {
+  var root = document.getElementById("about-car");
+  if (!root) return;
+  var track = root.querySelector(".ac-track");
+  var count = root.querySelectorAll(".ac-slide").length;
+  var dots = root.querySelectorAll(".ac-dot");
+  var i = 0, startX = null;
+  function go(n) {
+    i = (n + count) % count;
+    track.style.transform = "translateX(" + (-100 * i) + "%)";
+    for (var k = 0; k < dots.length; k++) dots[k].setAttribute("aria-current", k === i ? "true" : "false");
+  }
+  root.querySelector(".ac-prev").addEventListener("click", function () { go(i - 1); });
+  root.querySelector(".ac-next").addEventListener("click", function () { go(i + 1); });
+  for (var d = 0; d < dots.length; d++) (function (n) { dots[n].addEventListener("click", function () { go(n); }); })(d);
+  root.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") go(i - 1);
+    if (e.key === "ArrowRight") go(i + 1);
+  });
+  root.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener("touchend", function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+    startX = null;
+  });
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) track.style.transition = "none";
+  go(0);
 })();
 </script>
 </body>
